@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>射的ゲーム</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+    }
+    #gameContainer {
+      width: 300px;
+      height: 300px;
+      position: relative;
+      margin: 20px auto;
+      border: 1px solid black;
+      background-color: #f0f0f0;
+    }
+    .target {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      cursor: pointer;
+    }
+    #scoreDisplay, #timerDisplay {
+      margin: 10px;
+      font-size: 18px;
+    }
+    #startButton {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>射的ゲーム</h1>
+  <button id="startButton">ゲーム開始</button>
+  <div id="scoreDisplay">スコア: <span id="score">0</span></div>
+  <div id="timerDisplay">残り時間: <span id="timer">60</span>秒</div>
+  <div id="gameContainer"></div>
+
+  <script>
+    const gameContainer = document.getElementById('gameContainer');
+    const scoreDisplay = document.getElementById('score');
+    const timerDisplay = document.getElementById('timer');
+    const startButton = document.getElementById('startButton');
+
+    let score = 0;
+    let timeLeft = 60;
+    let gameInterval;
+    let timerInterval;
+
+    // 🔧 画像と音の指定（自由に変更可能）
+    const targetImageSrc = 'target.png';     // 通常のターゲット画像
+    const hitImageSrc = 'hit.png';           // ヒット時の画像
+    const hitSoundSrc = 'hit.mp3';           // ヒット時の音
+
+    // 音の準備
+    const hitSound = new Audio(hitSoundSrc);
+
+    function createTarget() {
+      const target = document.createElement('img');
+      target.src = targetImageSrc;
+      target.className = 'target';
+
+      const x = Math.floor(Math.random() * (gameContainer.clientWidth - 50));
+      const y = Math.floor(Math.random() * (gameContainer.clientHeight - 50));
+      target.style.left = `${x}px`;
+      target.style.top = `${y}px`;
+
+      target.addEventListener('click', () => {
+        score++;
+        scoreDisplay.textContent = score;
+
+        // 画像変更と音再生
+        target.src = hitImageSrc;
+        hitSound.currentTime = 0;
+        hitSound.play();
+
+        // 少し待ってから消す
+        setTimeout(() => {
+          if (gameContainer.contains(target)) {
+            gameContainer.removeChild(target);
+          }
+        }, 300);
+      });
+
+      gameContainer.appendChild(target);
+
+      // ターゲットが一定時間で消える
+      setTimeout(() => {
+        if (gameContainer.contains(target)) {
+          gameContainer.removeChild(target);
+        }
+      }, 1000);
+    }
+
+    function startGame() {
+      score = 0;
+      timeLeft = 60;
+      scoreDisplay.textContent = score;
+      timerDisplay.textContent = timeLeft;
+      startButton.disabled = true;
+
+      gameInterval = setInterval(createTarget, 800);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(gameInterval);
+          clearInterval(timerInterval);
+          startButton.disabled = false;
+          alert(`ゲーム終了！スコアは ${score} 点でした！`);
+        }
+      }, 1000);
+    }
+
+    startButton.addEventListener('click', startGame);
+  </script>
+
+</body>
+</html>
